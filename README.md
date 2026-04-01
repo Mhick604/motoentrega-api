@@ -1,31 +1,38 @@
-# 🧠 MotoEntrega IA - Backend (API REST)
+# 🛵 MotoEntrega API - Despacho Inteligente e Roteirização
 
-Este é o servidor backend responsável por dar vida ao aplicativo **MotoEntrega IA**. Desenvolvido em **Java com Spring Boot**, ele atua como o cérebro do sistema, recebendo fotos das comandas, processando os textos via Inteligência Artificial (OCR) e devolvendo os dados estruturados para o aplicativo traçar as rotas otimizadas.
+![Java](https://img.shields.io/badge/Java-17-ED8B00?style=for-the-badge&logo=java&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.4.3-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini_AI-8E75B2?style=for-the-badge&logo=googlebard&logoColor=white)
+![Mapbox](https://img.shields.io/badge/Mapbox-000000?style=for-the-badge&logo=mapbox&logoColor=white)
 
-## 💡 O Papel do Backend
-Enquanto o aplicativo (Frontend) cuida da câmera e do mapa, esta API RESTful garante que as regras de negócio sejam aplicadas com segurança. Ela recebe requisições do celular no meio da rua (via redes 4G/Ngrok), processa as imagens pesadas, salva as informações no banco de dados e gerencia a transição de status das entregas (de "Pendente" para "Pago/Finalizado").
+A **MotoEntrega API** é o motor de inteligência e logística por trás das operações de entrega rápida (last-mile). O sistema elimina o trabalho manual de inserção de moradas, utilizando Visão Computacional (IA) para ler recibos físicos, calculando rotas e precificando os fretes automaticamente num processo que demora apenas alguns segundos.
 
-## 🚀 Principais Funcionalidades
+## ✨ Funcionalidades Principais
 
-- **👁️ Visão Computacional (OCR):** Recebe imagens via `MultipartFile`, lê os recibos de entrega e extrai dados cruciais (Endereço, Cliente, Valor, Urgência).
-- **📡 API RESTful:** Endpoints estruturados para comunicação fluida com o aplicativo móvel (Flutter).
-- **🗄️ Gestão de Entregas:** Armazenamento e listagem de comandas separadas por status (Pendentes vs. Histórico Pago).
-- **🗺️ Geocodificação Reversa:** Estruturação de dados de endereço (Rua, Número, Bairro) prontos para consumo por APIs de GPS (Mapbox/Google Maps).
-- **💸 Acerto Financeiro:** Lógica de negócio para calcular a taxa de entrega e registrar o pagamento do entregador.
+* 👁️ **Leitura de Comandas com IA (OCR via Gemini):** Recebe o upload de fotografias de recibos, envia para o modelo *gemini-2.5-flash* com *prompts* estritos que extraem e normalizam as moradas (convertendo "Av." em "Avenida", etc.) e devolve um JSON estruturado.
+* 📍 **Geolocalização Inteligente (Mapbox API):** Transforma a morada lida pela IA em coordenadas exatas (Latitude e Longitude). Possui um algoritmo de *fallback* (Plano B) que procura apenas pelo nome da rua caso o número da porta não seja encontrado, garantindo que o despacho nunca falhe.
+* 💰 **Precificação Dinâmica:** O `TabelaPrecoService` limpa os dados (removendo acentuação e espaços) e aplica regras de negócio para calcular a taxa de entrega exata com base nas zonas e bairros definidos.
+* 🚦 **Algoritmo de Roteirização e Priorização:** Calcula a distância em linha reta (Fórmula de Haversine) entre o restaurante e o cliente. A API devolve as comandas prontas para entrega ordenadas primeiramente pela **Urgência** (tempo limite < 15 min) e, de seguida, pela **Distância**, simulando a lógica do Caixeiro Viajante.
+* 💸 **Controle de Repasses:** Endpoints específicos para gerir os pagamentos (acertos de contas) entre a loja e o motoboy no final do turno.
 
-## 🛠️ Tecnologias Utilizadas
+## 🛠️ Arquitetura e Tecnologias
 
-- **Linguagem:** Java
-- **Framework:** Spring Boot (Spring Web, Spring Data JPA)
-- **Integração IA:** Processamento de Imagens / OCR
-- **Arquitetura:** MVC (Model, View, Controller) / REST API
+* **Java 17 & Spring Boot (Web, Data JPA)**
+* **Integração de IA:** Google Generative Language API (Gemini).
+* **Integração de Mapas:** Mapbox Geocoding API.
+* **Parsers:** Jackson (ObjectMapper) para desserialização estrita de JSON gerado pela LLM.
+* **Cálculo Espacial:** Matemática esférica aplicada no backend para distâncias em KM.
 
-## 🔌 Rotas da API (Endpoints)
+## ⚙️ Como Executar a API Localmente
 
-Aqui estão os principais pontos de contato que o aplicativo usa para conversar com o servidor:
+### Pré-requisitos
+* [JDK 17+](https://adoptium.net/) instalado.
+* Chave de API do **Google AI Studio** (Gemini).
+* Chave de API do **Mapbox**.
 
-- `POST /api/comandas/ler-fotos` - Recebe as imagens da câmera e devolve os dados lidos pela IA.
-- `GET /api/comandas/pendentes` - Lista todas as entregas que estão na mochila do motoboy.
-- `GET /api/comandas/historico` - Lista as entregas já concluídas e pagas.
-- `PUT /api/comandas/{id}/endereco` - Permite a correção manual de um endereço caso o GPS não encontre.
-- `POST /api/comandas/{id}/pagar-motoboy` - Muda o status da entrega para finalizada e contabiliza o lucro.
+### Passo a Passo
+
+1. **Clone o repositório:**
+   ```bash
+   git clone [https://github.com/SeuUsuario/motoentrega-api.git](https://github.com/SeuUsuario/motoentrega-api.git)
+   cd motoentrega-api
